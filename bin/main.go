@@ -2,16 +2,17 @@ package main
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/dreygur/bkashgo"
 	"github.com/dreygur/bkashgo/models"
 )
 
 var (
-	username    = "sandboxTokenizedUser02"
-	password    = "sandboxTokenizedUser02@12345"
-	appKey      = "4f6o0cjiki2rfm34kfdadl1eqq"
-	appSecret   = "2is7hdktrekvrbljjh44ll3d9l1dtjo4pasmjvs5vl5qr3fug4b"
+	username    = os.Getenv("BKASH_USERNAME")
+	password    = os.Getenv("BKASH_PASSWORD")
+	appKey      = os.Getenv("BKASH_APP_KEY")
+	appSecret   = os.Getenv("BKASH_APP_SECRET")
 	isLiveStore = false
 )
 
