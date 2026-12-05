@@ -99,7 +99,7 @@ type ExecutePaymentResponse struct {
 	AgreementStatus       string `json:"agreementStatus,omitempty"`
 	PaymentExecuteTime    string `json:"paymentExecuteTime,omitempty"`
 	TrxID                 string `json:"trxID,omitempty"`
-	TransactionStatus     string `json:"transaction_status,omitempty"`
+	TransactionStatus     string `json:"transactionStatus,omitempty"`
 	Amount                string `json:"amount,omitempty"`
 	Currency              string `json:"currency,omitempty"`
 	Intent                string `json:"intent,omitempty"`
@@ -116,12 +116,12 @@ type QueryPaymentResponse struct {
 	PaymentCreateTime      string `json:"paymentCreateTime,omitempty"`
 	PaymentExecuteTime     string `json:"paymentExecuteTime,omitempty"`
 	TrxID                  string `json:"trxID,omitempty"`
-	TransactionStatus      string `json:"transaction_status,omitempty"`
+	TransactionStatus      string `json:"transactionStatus,omitempty"`
 	Amount                 string `json:"amount,omitempty"`
 	Currency               string `json:"currency,omitempty"`
 	Intent                 string `json:"intent,omitempty"`
-	MerchantInvoiceNumber  string `json:"merchantInvoiceNumber,omitempty"`
-	UserVerificationStatus string `json:"userVerificationStatus,omitempty"`
+	MerchantInvoiceNumber  string `json:"merchantInvoice,omitempty"`
+	UserVerificationStatus string `json:"verificationStatus,omitempty"`
 	StatusCode             string `json:"statusCode,omitempty"`
 	StatusMessage          string `json:"statusMessage,omitempty"`
 }
