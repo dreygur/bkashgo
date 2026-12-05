@@ -4,7 +4,7 @@ package hooks
 import (
 	"net/url"
 
-	"github.com/dreygur/bkashgo/common"
+	"github.com/dreygur/bkashgo/v2/common"
 )
 
 func GenerateURI(IsLiveStore bool, uri string) string {

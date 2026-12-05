@@ -20,10 +20,12 @@ type Request struct {
 	Authorized bool
 }
 
-func DoRequest(request *Request) ([]byte, error) {
+// DoRequest sends the request and returns the HTTP status with the body, so
+// Decode can treat non 2xx replies as gateway errors.
+func DoRequest(request *Request) (int, []byte, error) {
 	data, err := json.Marshal(request.Payload)
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
 
 	// Request: Debug Console
@@ -37,7 +39,7 @@ func DoRequest(request *Request) ([]byte, error) {
 	client := &http.Client{}
 	r, err := http.NewRequest("POST", request.Url, bytes.NewReader(data))
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
 
 	ctx, cancel := context.WithTimeout(r.Context(), time.Second*30)
@@ -57,12 +59,12 @@ func DoRequest(request *Request) ([]byte, error) {
 
 	response, err := client.Do(r)
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
 
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
 	defer response.Body.Close()
 
@@ -74,5 +76,5 @@ func DoRequest(request *Request) ([]byte, error) {
 		fmt.Println(formattedResp.String())
 	}
 
-	return body, nil
+	return response.StatusCode, body, nil
 }

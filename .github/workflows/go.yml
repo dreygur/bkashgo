@@ -1,0 +1,64 @@
+name: Go
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # The sandbox job runs only on these: bKash allows two token calls per hour
+  # per app, and the public sandbox accounts are shared.
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.18 is the floor in go.mod; stable catches breakage on the latest release.
+        go: [ '1.18', 'stable' ]
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: actions/setup-go@v6
+      with:
+        go-version: ${{ matrix.go }}
+
+    - run: go build ./...
+
+    # The integration tag keeps the sandbox tests compiling on every version.
+    - run: go vet -tags integration ./...
+
+    - run: go test -race ./...
+
+  sandbox:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: actions/setup-go@v6
+      with:
+        go-version: stable
+
+    # Tests skip when secrets are absent.
+    - name: v1.2
+      run: go test -tags integration -v ./tests/
+      env:
+        BKASH_USERNAME: ${{ secrets.BKASH_USERNAME }}
+        BKASH_PASSWORD: ${{ secrets.BKASH_PASSWORD }}
+        BKASH_APP_KEY: ${{ secrets.BKASH_APP_KEY }}
+        BKASH_APP_SECRET: ${{ secrets.BKASH_APP_SECRET }}
+        BKASH_TRX_ID: ${{ secrets.BKASH_TRX_ID }}
+
+    - name: v2
+      if: always()
+      run: go test -tags integration -v ./tests/v2/
+      env:
+        BKASH_V2_USERNAME: ${{ secrets.BKASH_V2_USERNAME }}
+        BKASH_V2_PASSWORD: ${{ secrets.BKASH_V2_PASSWORD }}
+        BKASH_V2_APP_KEY: ${{ secrets.BKASH_V2_APP_KEY }}
+        BKASH_V2_APP_SECRET: ${{ secrets.BKASH_V2_APP_SECRET }}

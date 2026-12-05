@@ -1,13 +1,9 @@
 package methods
 
 import (
-	"encoding/json"
-	"errors"
-
-	"github.com/dreygur/bkashgo/common"
-	"github.com/dreygur/bkashgo/hooks"
-	"github.com/dreygur/bkashgo/models"
-	"github.com/dreygur/bkashgo/utils"
+	"github.com/dreygur/bkashgo/v2/common"
+	"github.com/dreygur/bkashgo/v2/models"
+	"github.com/dreygur/bkashgo/v2/utils"
 )
 
 // CreateAgreement Initiates an agreement request for a user
@@ -15,28 +11,12 @@ func (b *Bkash) CreateAgreement(request *models.CreateRequest, token *models.Tok
 	if !utils.RequireNonEmpty(b.AppKey, token.IdToken, request.Mode, request.CallbackURL) {
 		return nil, common.ErrEmptyRequiredField
 	}
-
-	// Mode validation
-	if request.Mode != "0000" {
-		return nil, errors.New("invalid mode value")
-	}
-
-	payload := &hooks.Request{
-		Debug:      b.debug,
-		Payload:    request,
-		Username:   token.IdToken,
-		Password:   b.AppKey,
-		Url:        hooks.GenerateURI(b.IsLiveStore, common.BKASH_CREATE_AGREEMENT_URI),
-		Authorized: true,
-	}
-	body, err := hooks.DoRequest(payload)
-	if err != nil {
-		return nil, err
+	if request.Mode != common.MODE_AGREEMENT {
+		return nil, common.ErrInvalidMode
 	}
 
 	var resp models.CreateAgreementResponse
-	err = json.Unmarshal(body, &resp)
-	if err != nil {
+	if err := b.post(common.BKASH_CREATE_AGREEMENT_URI, request, token, &resp); err != nil {
 		return nil, err
 	}
 
@@ -49,22 +29,8 @@ func (b *Bkash) ExecuteAgreement(request *models.ExecuteRequest, token *models.T
 		return nil, common.ErrEmptyRequiredField
 	}
 
-	payload := &hooks.Request{
-		Debug:      b.debug,
-		Payload:    request,
-		Username:   token.IdToken,
-		Password:   b.AppKey,
-		Url:        hooks.GenerateURI(b.IsLiveStore, common.BKASH_EXECUTE_AGREEMENT_URI),
-		Authorized: true,
-	}
-	body, err := hooks.DoRequest(payload)
-	if err != nil {
-		return nil, err
-	}
-
 	var resp models.ExecuteAgreementResponse
-	err = json.Unmarshal(body, &resp)
-	if err != nil {
+	if err := b.post(common.BKASH_EXECUTE_AGREEMENT_URI, models.ExecuteRequest{PaymentID: request.PaymentID}, token, &resp); err != nil {
 		return nil, err
 	}
 
@@ -77,23 +43,8 @@ func (b *Bkash) QueryAgreement(request *models.AgreementRequest, token *models.T
 		return nil, common.ErrEmptyRequiredField
 	}
 
-	payload := &hooks.Request{
-		Debug:      b.debug,
-		Payload:    request,
-		Username:   token.IdToken,
-		Password:   b.AppKey,
-		Url:        hooks.GenerateURI(b.IsLiveStore, common.BKASH_QUERY_AGREEMENT_URI),
-		Authorized: true,
-	}
-
-	body, err := hooks.DoRequest(payload)
-	if err != nil {
-		return nil, err
-	}
-
 	var resp models.QueryAgreementResponse
-	err = json.Unmarshal(body, &resp)
-	if err != nil {
+	if err := b.post(common.BKASH_QUERY_AGREEMENT_URI, request, token, &resp); err != nil {
 		return nil, err
 	}
 
@@ -106,22 +57,8 @@ func (b *Bkash) CancelAgreement(request *models.CreateRequest, token *models.Tok
 		return nil, common.ErrEmptyRequiredField
 	}
 
-	payload := &hooks.Request{
-		Debug:      b.debug,
-		Payload:    request,
-		Username:   token.IdToken,
-		Password:   b.AppKey,
-		Url:        hooks.GenerateURI(b.IsLiveStore, common.BKASH_CANCEL_AGREEMENT_URI),
-		Authorized: true,
-	}
-	body, err := hooks.DoRequest(payload)
-	if err != nil {
-		return nil, err
-	}
-
 	var resp models.CancelAgreementResponse
-	err = json.Unmarshal(body, &resp)
-	if err != nil {
+	if err := b.post(common.BKASH_CANCEL_AGREEMENT_URI, models.AgreementRequest{AgreementID: request.AgreementID}, token, &resp); err != nil {
 		return nil, err
 	}
 

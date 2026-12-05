@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"reflect"
 
-	"github.com/dreygur/bkashgo/models"
+	"github.com/dreygur/bkashgo/v2/models"
 )
 
 func getMessageBytesToSign(msg *models.BkashIPNPayload) []byte {

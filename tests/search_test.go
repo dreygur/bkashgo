@@ -1,31 +1,27 @@
+//go:build integration
+
 package tests
 
 import (
+	"os"
 	"testing"
-
-	"github.com/dreygur/bkashgo"
 )
 
+// Sandbox transactions expire, so the ID to search for comes from env.
 func TestSearch(t *testing.T) {
-	bkash := bkashgo.GetBkash(username, password, appKey, appSecret, isLiveStore)
+	trxID := os.Getenv(envTrxID)
+	if trxID == "" {
+		t.Skipf("set %s to a live sandbox transaction ID", envTrxID)
+	}
 
-	token, err := bkash.GetToken()
+	bkash := sandbox(t)
+	token := sandboxToken(t, bkash)
+
+	res, err := bkash.Search(trxID, token)
 	if err != nil {
-		t.Error(err.Error())
-		t.Fail()
+		t.Fatalf("search %s: %v", trxID, err)
 	}
-
-	if token == nil || len(token.IdToken) == 0 || len(token.RefreshToken) == 0 || token.StatusCode != "0000" {
-		t.Error("invalid token")
-	}
-
-	res, err := bkash.Search("9DT9NBLAOT", token)
-	if err != nil {
-		t.Error(err.Error())
-		t.Fail()
-	}
-
-	if res == nil || res.StatusMessage == "" || res.StatusCode != "0000" {
-		t.Error("invalid response")
+	if res.TrxID == "" {
+		t.Errorf("search %s returned no trxID", trxID)
 	}
 }
