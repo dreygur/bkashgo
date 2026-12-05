@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dreygur/bkashgo"
-	"github.com/dreygur/bkashgo/models"
+	"github.com/dreygur/bkashgo/v2"
+	"github.com/dreygur/bkashgo/v2/models"
 )
 
 var (

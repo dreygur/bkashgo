@@ -29,6 +29,11 @@ type CreateAgreementResponse struct {
 	SuccessCallbackURL   string `json:"successCallbackURL,omitempty"`
 	FailureCallbackURL   string `json:"failureCallbackURL,omitempty"`
 	CancelledCallbackURL string `json:"cancelledCallbackURL,omitempty"`
+	AgreementID          string `json:"agreementID,omitempty"`
+	AgreementStatus      string `json:"agreementStatus,omitempty"`
+	AgreementCreateTime  string `json:"agreementCreateTime,omitempty"`
+	PayerReference       string `json:"payerReference,omitempty"`
+	Signature            string `json:"signature,omitempty"`
 	StatusCode           string `json:"statusCode,omitempty"`
 	StatusMessage        string `json:"statusMessage,omitempty"`
 }
@@ -41,6 +46,8 @@ type ExecuteAgreementResponse struct {
 	PayerReference       string `json:"payerReference,omitempty"`
 	AgreementExecuteTime string `json:"agreementExecuteTime,omitempty"`
 	AgreementStatus      string `json:"agreementStatus,omitempty"`
+	PayerAccount         string `json:"payerAccount,omitempty"`
+	PayerType            string `json:"payerType,omitempty"`
 	StatusCode           string `json:"statusCode,omitempty"`
 	StatusMessage        string `json:"statusMessage,omitempty"`
 }
@@ -55,6 +62,9 @@ type QueryAgreementResponse struct {
 	AgreementExecuteTime string `json:"agreementExecuteTime,omitempty"`
 	AgreementVoidTime    string `json:"agreementVoidTime,omitempty"`
 	AgreementStatus      string `json:"agreementStatus,omitempty"`
+	PayerAccount         string `json:"payerAccount,omitempty"`
+	PayerType            string `json:"payerType,omitempty"`
+	VerificationStatus   string `json:"verificationStatus,omitempty"`
 	StatusCode           string `json:"statusCode,omitempty"`
 	StatusMessage        string `json:"statusMessage,omitempty"`
 }
@@ -85,6 +95,7 @@ type CreatePaymentResponse struct {
 	SuccessCallbackURL    string `json:"successCallbackURL,omitempty"`
 	FailureCallbackURL    string `json:"failureCallbackURL,omitempty"`
 	CancelledCallbackURL  string `json:"cancelledCallbackURL,omitempty"`
+	Signature             string `json:"signature,omitempty"`
 	StatusCode            string `json:"statusCode,omitempty"`
 	StatusMessage         string `json:"statusMessage,omitempty"`
 }
@@ -104,6 +115,10 @@ type ExecutePaymentResponse struct {
 	Currency              string `json:"currency,omitempty"`
 	Intent                string `json:"intent,omitempty"`
 	MerchantInvoiceNumber string `json:"merchantInvoiceNumber,omitempty"`
+	PayerAccount          string `json:"payerAccount,omitempty"`
+	PayerType             string `json:"payerType,omitempty"`
+	SubMerchantName       string `json:"subMerchantName,omitempty"`
+	MaxRefundableAmount   string `json:"maxRefundableAmount,omitempty"`
 	StatusCode            string `json:"statusCode,omitempty"`
 	StatusMessage         string `json:"statusMessage,omitempty"`
 }
@@ -122,6 +137,14 @@ type QueryPaymentResponse struct {
 	Intent                 string `json:"intent,omitempty"`
 	MerchantInvoiceNumber  string `json:"merchantInvoice,omitempty"`
 	UserVerificationStatus string `json:"verificationStatus,omitempty"`
+	PayerAccount           string `json:"payerAccount,omitempty"`
+	PayerType              string `json:"payerType,omitempty"`
+	SubMerchantName        string `json:"subMerchantName,omitempty"`
+	MaxRefundableAmount    string `json:"maxRefundableAmount,omitempty"`
+	PaymentUpdateTime      string `json:"paymentUpdateTime,omitempty"`
+	ServiceFee             string `json:"serviceFee,omitempty"`
+	AgreementID            string `json:"agreementID,omitempty"`
+	AgreementStatus        string `json:"agreementStatus,omitempty"`
 	StatusCode             string `json:"statusCode,omitempty"`
 	StatusMessage          string `json:"statusMessage,omitempty"`
 }
@@ -137,6 +160,10 @@ type SearchTransactionResponse struct {
 	TransactionReference  string `json:"transactionReference,omitempty"`
 	TransactionStatus     string `json:"transactionStatus,omitempty"`
 	TransactionType       string `json:"transactionType,omitempty"`
+	PayerAccount          string `json:"payerAccount,omitempty"`
+	PayerType             string `json:"payerType,omitempty"`
+	ServiceFee            string `json:"serviceFee,omitempty"`
+	MaxRefundableAmount   string `json:"maxRefundableAmount,omitempty"`
 	StatusCode            string `json:"statusCode,omitempty"`
 	StatusMessage         string `json:"statusMessage,omitempty"`
 	TrxID                 string `json:"trxID,omitempty"`
@@ -151,4 +178,36 @@ type RefundResponse struct {
 	Amount            string `json:"amount,omitempty"`
 	Currency          string `json:"currency,omitempty"`
 	Charge            string `json:"charge,omitempty"`
+	SKU               string `json:"sku,omitempty"`
+	Reason            string `json:"reason,omitempty"`
+	OriginalTrxAmount string `json:"originalTrxAmount,omitempty"`
+}
+
+// Capture/Void Response
+type CaptureResponse struct {
+	PaymentID         string `json:"paymentID,omitempty"`
+	AgreementID       string `json:"agreementID,omitempty"`
+	TrxID             string `json:"trxID,omitempty"`
+	CreateTime        string `json:"createTime,omitempty"`
+	UpdateTime        string `json:"updateTime,omitempty"`
+	TransactionStatus string `json:"transactionStatus,omitempty"`
+	StatusCode        string `json:"statusCode,omitempty"`
+	StatusMessage     string `json:"statusMessage,omitempty"`
+}
+
+// One refund made against a transaction
+type RefundTransaction struct {
+	RefundTrxID       string `json:"refundTrxID,omitempty"`
+	TransactionStatus string `json:"transactionStatus,omitempty"`
+	Amount            string `json:"amount,omitempty"`
+	Charge            string `json:"charge,omitempty"`
+	CompletedTime     string `json:"completedTime,omitempty"`
+}
+
+// Refund Status Response
+type RefundStatusResponse struct {
+	OriginalTrxID            string              `json:"originalTrxID,omitempty"`
+	OriginalTrxAmount        string              `json:"originalTrxAmount,omitempty"`
+	OriginalTrxCompletedTime string              `json:"originalTrxCompletedTime,omitempty"`
+	RefundTransactions       []RefundTransaction `json:"refundTransactions,omitempty"`
 }

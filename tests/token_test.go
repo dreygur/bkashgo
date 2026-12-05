@@ -1,43 +1,30 @@
+//go:build integration
+
 package tests
 
 import (
 	"testing"
 
-	"github.com/dreygur/bkashgo"
-	"github.com/dreygur/bkashgo/models"
-)
-
-var (
-	username    = "sandboxTokenizedUser02"
-	password    = "sandboxTokenizedUser02@12345"
-	appKey      = "4f6o0cjiki2rfm34kfdadl1eqq"
-	appSecret   = "2is7hdktrekvrbljjh44ll3d9l1dtjo4pasmjvs5vl5qr3fug4b"
-	isLiveStore = false
+	"github.com/dreygur/bkashgo/v2/models"
 )
 
 func TestGetToken(t *testing.T) {
-	bkash := bkashgo.GetBkash(username, password, appKey, appSecret, isLiveStore)
+	bkash := sandbox(t)
+	token := sandboxToken(t, bkash)
 
-	token, err := bkash.GetToken()
-	if err != nil {
-		t.Error(err.Error())
-		t.Fail()
-	}
-
-	if token == nil || len(token.IdToken) == 0 || len(token.RefreshToken) == 0 || token.StatusCode != "0000" {
-		t.Error("invalid token")
+	if token.IdToken == "" || token.RefreshToken == "" {
+		t.Fatalf("grant returned an empty token")
 	}
 
 	t.Run("test RefreshToken", func(t *testing.T) {
-		refreshToken, err := bkash.RefreshToken(&models.TokenRequest{
+		refreshed, err := bkash.RefreshToken(&models.TokenRequest{
 			RefreshToken: token.RefreshToken,
 		})
 		if err != nil {
-			t.Error(err.Error())
-			t.Fail()
+			t.Fatal(err)
 		}
-		if refreshToken == nil || len(token.IdToken) == 0 || len(token.RefreshToken) == 0 || token.StatusCode != "0000" {
-			t.Error("invalid token")
+		if refreshed.IdToken == "" {
+			t.Error("refresh returned an empty token")
 		}
 	})
 }

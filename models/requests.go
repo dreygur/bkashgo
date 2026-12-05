@@ -19,11 +19,14 @@ type CreateRequest struct {
 	MerchantInvoiceNumber   string `json:"merchantInvoiceNumber,omitempty"`
 	AgreementID             string `json:"agreementID,omitempty"`
 	MerchantAssociationInfo string `json:"merchantAssociationInfo,omitempty"`
+	SubMerchantName         string `json:"subMerchantName,omitempty"`
 }
 
-// Execute Agreement/Payment/Query Request
+// Execute Agreement/Payment/Query/Capture/Void Request.
+// AgreementID is read by v2 only: it picks the with agreement endpoints.
 type ExecuteRequest struct {
-	PaymentID string `json:"paymentID,omitempty"`
+	PaymentID   string `json:"paymentID,omitempty"`
+	AgreementID string `json:"agreementID,omitempty"`
 }
 
 // Query/Cancel Agreement Request
